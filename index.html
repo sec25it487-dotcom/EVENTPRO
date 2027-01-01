@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EventPro — College Event Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Topbar -->
+    <header class="mobile-header">
+      <button type="button" class="icon-btn" id="menuToggleBtn" aria-label="Toggle Menu">☰</button>
+      <div class="brand-inline">
+        <span class="brand-badge">EP</span>
+        <span>EventPro</span>
+      </div>
+      <span class="role-pill" id="mobileRoleBadge">Guest</span>
+    </header>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-box">
+        <div class="brand-badge">EP</div>
+        <div>
+          <div class="brand-title">EventPro</div>
+          <div class="brand-subtitle">College Portal</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Main Navigation">
+        <button type="button" class="nav-item active" data-view="dashboard">Dashboard</button>
+        <button type="button" class="nav-item" data-view="events">All Events</button>
+        <button type="button" class="nav-item" data-view="students">Students</button>
+        <button type="button" class="nav-item" data-view="registrations">Registrations</button>
+        <button type="button" class="nav-item" data-view="reports">Reports</button>
+        <button type="button" class="nav-item" data-view="settings">Settings</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="session-status">Current Mode: <strong id="currentRoleLabel">Guest View</strong></div>
+        <button type="button" class="role-btn" data-role="guest">Guest View</button>
+        <button type="button" class="role-btn" data-role="student">Student Login</button>
+        <button type="button" class="role-btn" id="adminLoginOpenBtn">Admin Login</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Toast Banner -->
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+      <!-- DASHBOARD VIEW -->
+      <section class="view active" id="view-dashboard">
+        <div class="page-header">
+          <div>
+            <h1>Dashboard</h1>
+            <p class="subtitle">Welcome back to EventPro College Administration</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-outline" id="dashAddStudentBtn">+ Add Student</button>
+            <button type="button" class="btn btn-primary" id="dashAddEventBtn">+ Add Event</button>
+          </div>
+        </div>
+
+        <!-- 4 Stat Cards -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Events</div>
+            <div class="stat-value" id="statTotalEvents">0</div>
+            <div class="stat-meta" id="statEventsMeta">All college events</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Students</div>
+            <div class="stat-value" id="statTotalStudents">0</div>
+            <div class="stat-meta" id="statStudentCapMeta">Cap: 0 / 40</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Upcoming Events</div>
+            <div class="stat-value" id="statUpcomingEvents">0</div>
+            <div class="stat-meta">Based on current date</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Registrations</div>
+            <div class="stat-value" id="statTotalRegistrations">0</div>
+            <div class="stat-meta">Confirmed entries</div>
+          </div>
+        </div>
+
+        <!-- Dashboard Panels -->
+        <div class="dash-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Upcoming Events</h2>
+              <button type="button" class="link-btn" data-jump="events">View All</button>
+            </div>
+            <div id="dashUpcomingList" class="stack-list"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Recent Events</h2>
+              <button type="button" class="link-btn" data-jump="events">Manage</button>
+            </div>
+            <div id="dashRecentEventsList" class="stack-list"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Category Overview</h2>
+            </div>
+            <div id="dashCategoryOverview" class="category-list"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Recent Registrations &amp; Activity</h2>
+              <button type="button" class="link-btn" data-jump="registrations">View All</button>
+            </div>
+            <div id="dashActivityList" class="stack-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ALL EVENTS VIEW -->
+      <section class="view" id="view-events">
+        <div class="page-header">
+          <div>
+            <h1>All Events</h1>
+            <p class="subtitle">Browse, filter, register, or manage college events</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-primary" id="eventsAddEventBtn">+ Add Event</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <input type="search" id="eventSearchInput" class="input" placeholder="Search by event name, category, or venue..." />
+          <div class="chip-group" id="categoryFilterGroup">
+            <button type="button" class="chip active" data-category="All">All</button>
+            <button type="button" class="chip" data-category="Technical">Technical</button>
+            <button type="button" class="chip" data-category="Cultural">Cultural</button>
+            <button type="button" class="chip" data-category="Workshop">Workshop</button>
+            <button type="button" class="chip" data-category="Sports">Sports</button>
+            <button type="button" class="chip" data-category="Innovation">Innovation</button>
+          </div>
+        </div>
+
+        <div class="events-grid" id="eventsGrid"></div>
+
+        <div class="panel mt-24">
+          <div class="panel-header">
+            <h2>Completed / Past Events</h2>
+          </div>
+          <div id="pastEventsList" class="stack-list"></div>
+        </div>
+      </section>
+
+      <!-- STUDENTS VIEW -->
+      <section class="view" id="view-students">
+        <div class="page-header">
+          <div>
+            <h1>Students</h1>
+            <p class="subtitle" id="studentLimitSubtitle">Registered students (Max limit: 40)</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-primary" id="studentsAddBtn">+ Add Student</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <input type="search" id="studentSearchInput" class="input" placeholder="Search by name, register number, student ID, or email..." />
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Student ID</th>
+                <th>College Reg. No.</th>
+                <th>Email</th>
+                <th>Department</th>
+                <th>Year</th>
+                <th>Events Registered</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- REGISTRATIONS VIEW -->
+      <section class="view" id="view-registrations">
+        <div class="page-header">
+          <div>
+            <h1>Registrations</h1>
+            <p class="subtitle">Track and manage student event registrations</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-primary" id="openRegisterModalBtn">+ Register Student</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <input type="search" id="regSearchInput" class="input" placeholder="Search by registration ID, student name, ID, or event..." />
+          <select id="regStatusFilter" class="select">
+            <option value="All">All Statuses</option>
+            <option value="Confirmed">Confirmed</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Reg. ID</th>
+                <th>Student Name</th>
+                <th>Student ID</th>
+                <th>Event Name</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="registrationsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- REPORTS VIEW -->
+      <section class="view" id="view-reports">
+        <div class="page-header">
+          <div>
+            <h1>Reports &amp; Analytics</h1>
+            <p class="subtitle">Live breakdown of events, students, categories, and registrations</p>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Events</div>
+            <div class="stat-value" id="repTotalEvents">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Students</div>
+            <div class="stat-value" id="repTotalStudents">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Confirmed Registrations</div>
+            <div class="stat-value" id="repTotalRegs">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Upcoming / Completed</div>
+            <div class="stat-value" id="repStatusSplit">0 / 0</div>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="panel">
+            <div class="panel-header"><h2>Category-wise Events</h2></div>
+            <div id="categoryChartContainer"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><h2>Event-wise Registrations</h2></div>
+            <div id="eventRegChartContainer"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS VIEW -->
+      <section class="view" id="view-settings">
+        <div class="page-header">
+          <div>
+            <h1>Settings</h1>
+            <p class="subtitle">Backend API integration and local demo data controls</p>
+          </div>
+        </div>
+
+        <div class="panel max-w-640">
+          <form id="settingsForm" class="form-stack">
+            <label class="field">
+              <span>Spring Boot Backend Base URL</span>
+              <input type="text" id="apiBaseUrlInput" class="input" placeholder="http://localhost:8080/api" />
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="useBackendCheckbox" />
+              <span>Connect to Spring Boot REST API (when offline, uses local storage)</span>
+            </label>
+            <div class="header-actions">
+              <button type="submit" class="btn btn-primary">Save Settings</button>
+              <button type="button" class="btn btn-outline" id="seedDataBtn">Load 5 Sample Students &amp; 6 Events</button>
+              <button type="button" class="btn btn-danger" id="resetAllBtn">Clear All Data</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: ADD / EDIT EVENT -->
+  <div class="modal-backdrop" id="eventModal" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="eventModalTitle">Add New Event</h2>
+        <button type="button" class="icon-btn" data-close="eventModal">✕</button>
+      </div>
+      <form id="eventForm" class="form-stack">
+        <input type="hidden" id="eventIdInput" />
+        <div class="form-grid">
+          <label class="field">
+            <span>Event Name *</span>
+            <input type="text" id="eventNameInput" class="input" required />
+          </label>
+          <label class="field">
+            <span>Category *</span>
+            <select id="eventCategoryInput" class="select" required>
+              <option value="Technical">Technical</option>
+              <option value="Cultural">Cultural</option>
+              <option value="Workshop">Workshop</option>
+              <option value="Sports">Sports</option>
+              <option value="Innovation">Innovation</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Event Date *</span>
+            <input type="date" id="eventDateInput" class="input" required />
+          </label>
+          <label class="field">
+            <span>Event Time *</span>
+            <input type="time" id="eventTimeInput" class="input" required />
+          </label>
+          <label class="field">
+            <span>Venue *</span>
+            <input type="text" id="eventVenueInput" class="input" required />
+          </label>
+          <label class="field">
+            <span>Max Participants *</span>
+            <input type="number" id="eventMaxInput" class="input" min="1" max="1000" value="100" required />
+          </label>
+          <label class="field">
+            <span>Registration Deadline *</span>
+            <input type="date" id="eventDeadlineInput" class="input" required />
+          </label>
+          <label class="field">
+            <span>Event Image URL (optional)</span>
+            <input type="url" id="eventImageInput" class="input" placeholder="https://..." />
+          </label>
+        </div>
+        <label class="field">
+          <span>Description *</span>
+          <textarea id="eventDescInput" class="textarea" rows="3" required></textarea>
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="eventModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Event</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD STUDENT -->
+  <div class="modal-backdrop" id="studentModal" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Add Student (Max 40)</h2>
+        <button type="button" class="icon-btn" data-close="studentModal">✕</button>
+      </div>
+      <form id="studentForm" class="form-stack">
+        <div class="form-grid">
+          <label class="field">
+            <span>Student Name *</span>
+            <input type="text" id="studentNameInput" class="input" required />
+          </label>
+          <label class="field">
+            <span>Student ID *</span>
+            <input type="text" id="studentIdInput" class="input" placeholder="STU-106" required />
+          </label>
+          <label class="field">
+            <span>College Register Number *</span>
+            <input type="text" id="studentRegNoInput" class="input" placeholder="310624104006" required />
+          </label>
+          <label class="field">
+            <span>College Email *</span>
+            <input type="email" id="studentEmailInput" class="input" placeholder="name@college.edu" required />
+          </label>
+          <label class="field">
+            <span>Department *</span>
+            <input type="text" id="studentDeptInput" class="input" placeholder="CSE / ECE / IT" required />
+          </label>
+          <label class="field">
+            <span>Year of Study *</span>
+            <select id="studentYearInput" class="select" required>
+              <option value="1st Year">1st Year</option>
+              <option value="2nd Year">2nd Year</option>
+              <option value="3rd Year">3rd Year</option>
+              <option value="4th Year">4th Year</option>
+            </select>
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="studentModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Student</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EVENT REGISTRATION -->
+  <div class="modal-backdrop" id="registerModal" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Register for Event</h2>
+        <button type="button" class="icon-btn" data-close="registerModal">✕</button>
+      </div>
+      <form id="registerForm" class="form-stack">
+        <label class="field">
+          <span>Select Event *</span>
+          <select id="regEventSelect" class="select" required></select>
+        </label>
+        <label class="field">
+          <span>Select Existing Student (optional auto-fill)</span>
+          <select id="regStudentSelect" class="select"></select>
+        </label>
+        <div class="form-grid">
+          <label class="field">
+            <span>Student Name *</span>
+            <input type="text" id="regNameInput" class="input" required />
+          </label>
+          <label class="field">
+            <span>Student ID *</span>
+            <input type="text" id="regStudentIdInput" class="input" required />
+          </label>
+          <label class="field">
+            <span>College Register Number *</span>
+            <input type="text" id="regNoInput" class="input" required />
+          </label>
+          <label class="field">
+            <span>College Email *</span>
+            <input type="email" id="regEmailInput" class="input" required />
+          </label>
+          <label class="field">
+            <span>Department *</span>
+            <input type="text" id="regDeptInput" class="input" required />
+          </label>
+          <label class="field">
+            <span>Year of Study *</span>
+            <select id="regYearInput" class="select" required>
+              <option value="1st Year">1st Year</option>
+              <option value="2nd Year">2nd Year</option>
+              <option value="3rd Year">3rd Year</option>
+              <option value="4th Year">4th Year</option>
+            </select>
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="registerModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Registration</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN LOGIN -->
+  <div class="modal-backdrop" id="adminModal" hidden>
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>Admin Login</h2>
+        <button type="button" class="icon-btn" data-close="adminModal">✕</button>
+      </div>
+      <form id="adminLoginForm" class="form-stack">
+        <p class="subtitle">Demo credentials: <code>admin@eventpro.edu</code> / <code>Admin@2027</code></p>
+        <label class="field">
+          <span>Admin Email *</span>
+          <input type="email" id="adminEmailInput" class="input" required />
+        </label>
+        <label class="field">
+          <span>Password *</span>
+          <input type="password" id="adminPasswordInput" class="input" required />
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="adminModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Login</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
